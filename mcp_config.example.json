@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "codex": {
+      "command": "node",
+      "args": ["C:/tools/antigravity-codex-mcp/codex-mcp-server.cjs"],
+      "env": {
+        "CODEX_REVIEW_GIT": "C:/Program Files/Git/cmd/git.exe"
+      },
+      "enabledTools": [
+        "codex_review",
+        "codex_diagnose",
+        "codex_wait",
+        "codex_jobs",
+        "codex_cancel"
+      ],
+      "timeoutSeconds": 630
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rootCause": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+    "experiment": { "type": "string", "minLength": 1 },
+    "falsifier": { "type": "string", "minLength": 1 },
+    "fix": { "type": "string", "minLength": 1 }
+  },
+  "required": ["rootCause", "evidence", "experiment", "falsifier", "fix"]
+}

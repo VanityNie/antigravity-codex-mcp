@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "verdict": { "type": "string", "enum": ["LGTM", "FINDINGS", "INCOMPLETE"] },
+    "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "severity": { "type": "string", "enum": ["P0", "P1"] },
+          "file": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "invariant": { "type": "string", "minLength": 1 },
+          "trigger": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "string", "minLength": 1 },
+          "counterexample": { "type": "string", "minLength": 1 },
+          "impact": { "type": "string", "minLength": 1 },
+          "fix": { "type": "string", "minLength": 1 }
+        },
+        "required": ["severity", "file", "line", "invariant", "trigger", "evidence", "counterexample", "impact", "fix"]
+      }
+    }
+  },
+  "required": ["verdict", "findings", "limitations"]
+}
