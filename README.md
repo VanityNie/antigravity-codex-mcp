@@ -29,7 +29,7 @@ node scripts/config.cjs
 
 `node --test` 启动真实 MCP 服务，检查参数、权限、Git 范围和进度通知。测试使用仓库提交历史，不需要模型登录，也不会请求模型。
 
-以下命令会启动 Codex，发送指定文件内容并消耗模型额度。先核对文件中是否含有敏感信息。进度写入标准错误，最终 JSON 写入标准输出。
+以下命令会启动 Codex，发送指定文件内容并消耗模型额度。先核对文件中是否含有敏感信息。进度写入标准错误，服务返回的最终 JSON 写入标准输出。退出码 0 表示通过，1 表示发现问题，2 表示执行失败或评审不完整。
 
 ```powershell
 node scripts/review.cjs codex-mcp-server.cjs codex-readonly/tools.cjs
@@ -84,7 +84,7 @@ Git 模式要求 `cwd` 为仓库根目录，`focusPaths` 可指定文件或目�
 
 ## 使用边界
 
-- 服务调用 `codex exec`，使用 `read-only`、`--ephemeral` 和 `--output-schema`。服务只继承用户的模型、推理强度及 Windows 沙箱设置。升级 Codex CLI 时请复测 `-c` 配置项和功能开关。
+- 服务调用 `codex exec`，使用 `read-only`、`--ephemeral` 和 `--output-schema`。服务只继承用户的模型、推理强度及 Windows 沙箱设置。配置脚本会保留已设置的 `CODEX_HOME`。升级 Codex CLI 时请复测 `-c` 配置项和功能开关。
 - 模型能通过只读命令检查相关源码。`focusPaths` 限定送审范围，不能作为文件访问权限控制。凭据筛选依赖路径和内容特征，仍需人工移除密钥、个人信息及无关日志。
 - 单个文件或补丁上限 2 MiB，累计 4 MiB，最多 256 个候选文件。每批最多 60,000 个 UTF-16 代码单元，包含提示词和文件标签，每个任务最多 20 批。超出范围会明确报告。不同批次独立分析，建议把相关文件放在同一评审范围。
 - 默认任务时限为 1,800 秒。Windows 使用 Job Object 管理进程，Windows 和 Linux 支持同一项目跨服务进程互斥。已完成的任务仅在当前连接中保留，最多 50 个，最长约两小时。

@@ -1,8 +1,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { createRequire } = require('node:module');
+const { homedir } = require('node:os');
 const path = require('node:path');
 const { after, before, test } = require('node:test');
 
@@ -148,4 +150,36 @@ test('同步评审通过 MCP 发送递增的进度通知', async () => {
         assert(event.message.includes(result.jobId));
         assert(event.progress > (events[i - 1]?.progress ?? 0));
     }
+});
+
+test('文件评审保留 CODEX_HOME，独立于 Git 查找', async () => {
+    const { configuration } = require('../scripts/config.cjs');
+    const previous = process.env.CODEX_HOME;
+    const home = previous || path.join(homedir(), '.codex');
+    try {
+        process.env.CODEX_HOME = home;
+        const { mcpServers } = await configuration({ includeGit: false });
+        assert.deepEqual(mcpServers.codex.env, { CODEX_HOME: path.resolve(home) });
+        assert.deepEqual(mcpServers.codex.enabledTools.toSorted(),
+            (await client.listTools()).tools.map(tool => tool.name).sort());
+    } finally {
+        if (previous === undefined) delete process.env.CODEX_HOME;
+        else process.env.CODEX_HOME = previous;
+    }
+});
+
+test('没有 Git 时命令行仍可启动，传入目录返回结构化失败结果与退出码 2', () => {
+    const env = { ...process.env };
+    for (const key of Object.keys(env)) {
+        if (['PATH', 'CODEX_REVIEW_GIT'].includes(key.toUpperCase())) delete env[key];
+    }
+    const result = spawnSync(process.execPath, ['scripts/review.cjs', 'scripts'], {
+        cwd, env, encoding: 'utf8', windowsHide: true, timeout: 30000,
+    });
+    assert.equal(result.status, 2, result.stderr);
+    const data = JSON.parse(result.stdout);
+    assert.equal(data.coverage, 'FAILED');
+    assert.equal(data.verdict, null);
+    assert.deepEqual(data.calls, []);
+    assert.match(data.error, /收到目录/);
 });

@@ -8,14 +8,16 @@ const { mcpServers } = require('../mcp_config.example.json');
 
 const root = path.resolve(__dirname, '..');
 
-async function configuration() {
-    const git = await gitExecutable(root);
+async function configuration({ includeGit = true } = {}) {
+    const env = {};
+    if (includeGit) env.CODEX_REVIEW_GIT = await gitExecutable(root);
+    if (process.env.CODEX_HOME) env.CODEX_HOME = path.resolve(process.env.CODEX_HOME);
     return {
         mcpServers: {
             codex: {
                 command: process.execPath,
                 args: [path.join(root, 'codex-mcp-server.cjs')],
-                env: { CODEX_REVIEW_GIT: git },
+                env,
                 enabledTools: tools.map(tool => tool.name),
                 timeoutSeconds: mcpServers.codex.timeoutSeconds,
             },
